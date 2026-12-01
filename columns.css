@@ -1,5 +1,5 @@
 /* Continue the archive's existing reading design; the names lead the index. */
-.columns-heading{padding:46px 0 32px}
+.columns-heading{padding:26px 0 28px}
 .columns-heading h1{font:600 clamp(40px,5.3vw,68px)/1.3 var(--serif);margin:0 0 16px;letter-spacing:.04em}
 .columns-heading>p{font:23px/1.8 var(--serif);margin:0;color:var(--muted)}
 .column-index{padding-bottom:42px}
