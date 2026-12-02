@@ -19,11 +19,21 @@
     if(!searchable.has(p.id)) searchable.set(p.id,[p.name,p.tagline,p.group,p.role,p.summary,p.personality||'',...p.life,...p.moves.flat(),...(techniqueLinks[p.id]||[]).flatMap(t=>[t.name,t.path,t.description]),...p.scenes.flatMap(([title,text,source,passage])=>[title,text,source,...(passage?.paragraphs||[])]),...p.poems.map(q=>q.text)].join(' ').toLowerCase());
     return searchable.get(p.id);
   }
-  for (const name of [...new Set(records.map(p=>p.group))]) group.add(new Option(name,name));
-  group.add(new Option('我的收藏','favorites'));
+  const groupOrder = ['历代尊者', '主线核心', '五域群雄', '分身与异人', '旧人与尘世'];
+  const groups = [...groupOrder.filter(name => records.some(p => p.group === name)), ...new Set(records.map(p => p.group).filter(name => !groupOrder.includes(name)))];
+  for (const name of groups) group.add(new Option(`${name}（${records.filter(p => p.group === name).length}）`, name));
+  const columnCount = records.filter(p => p.feature?.href?.startsWith('columns/')).length;
+  if (columnCount) group.add(new Option(`深度专栏（${columnCount}）`, 'columns'));
+  group.add(new Option('我的收藏', 'favorites'));
   function renderList() {
     const phrase = search.value.trim().toLowerCase();
-    filtered = records.filter(p => (!phrase || searchText(p).includes(phrase)) && (!group.value || (group.value === 'favorites' ? favorites.has(p.id) : p.group === group.value)));
+    filtered = records.filter(p => {
+      if (phrase && !searchText(p).includes(phrase)) return false;
+      if (!group.value) return true;
+      if (group.value === 'favorites') return favorites.has(p.id);
+      if (group.value === 'columns') return Boolean(p.feature?.href?.startsWith('columns/'));
+      return p.group === group.value;
+    });
     const oldScroll = list.scrollTop;
     const fragment = document.createDocumentFragment();
     for (const p of filtered) {

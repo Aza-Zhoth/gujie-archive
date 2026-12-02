@@ -15,7 +15,11 @@
   controls.path.add(new Option('摘录未明示流派','unknown'));
   for(const n of '一二三四五六七八九十')if(entries.some(e=>e.ranks.includes(n+'转')))controls.rank.add(new Option(n+'转',n+'转'));
   controls.rank.add(new Option('未确认品阶','unknown'));
-  for(const p of data.people.filter(p=>entries.some(e=>e.people.includes(p.id))))controls.person.add(new Option(p.name,p.id));
+  const activePeople=data.people.filter(p=>entries.some(e=>e.people.includes(p.id)));
+  const groupOrder=['历代尊者','主线核心','五域群雄','分身与异人','旧人与尘世'];
+  const personGroups=[...groupOrder.filter(g=>activePeople.some(p=>p.group===g)),...new Set(activePeople.map(p=>p.group).filter(g=>g&&!groupOrder.includes(g)))];
+  if(personGroups.length){for(const g of personGroups){const og=document.createElement('optgroup');og.label=g;for(const p of activePeople.filter(p=>p.group===g))og.append(new Option(p.name,p.id));controls.person.append(og);}}
+  else for(const p of activePeople)controls.person.add(new Option(p.name,p.id));
   const categories=[['','全部'],...Object.entries(data.categories)];
   for(const [id,name] of categories){const b=button(name,()=>{kind=id;page=0;filter();save();});b.dataset.kind=id;b.append(el('span','',number(id?entries.filter(e=>e.kind===id).length:entries.length)));$('#catalogue-categories').append(b);}
   function save(push=false){const params=new URLSearchParams();for(const [key,c] of Object.entries(controls))if(c.value&&(key!=='sort'||c.value!=='featured'))params.set(key,c.value);if(kind)params.set('kind',kind);if(page)params.set('page',String(page+1));if(current)params.set('entry',current);const url='#'+params.toString();if(location.hash!==url)history[push?'pushState':'replaceState'](null,'',url);}
