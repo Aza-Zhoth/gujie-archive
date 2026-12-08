@@ -50,6 +50,7 @@
     const fragment=document.createDocumentFragment();
     for(const {e} of filtered.slice((page-1)*size,page*size)){
       const li=el('li','discovery-result'),meta=el('p','discovery-meta',[e.kind,...e.people.slice(0,3).map(p=>names.get(p)),e.people.length>3?'等'+e.people.length+'人':'',e.chapterLabel?'':e.source].filter(Boolean).join(' · '));li.id='hit-'+e.id;
+      if(e.hasOriginal)meta.append(document.createTextNode(' '),el('span','discovery-badge','原著原文'));
       const h=el('h2');
       const exactTitle=phrase===normalized(e.title)||phrase===normalized(e.displayTitle||e.title);
       const part=exactTitle?undefined:matchedPart(e,terms);
