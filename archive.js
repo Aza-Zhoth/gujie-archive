@@ -7,7 +7,7 @@
   const reader = $('#reader');
   const archiveTitle = document.title;
   const tabs = [...document.querySelectorAll('[data-tab]')];
-  let current = '', activeTab = 'scenes', poem = 0, sceneIndex = -1, filtered = records;
+  let current = '', activeTab = 'life', poem = 0, sceneIndex = -1, filtered = records;
   const renderedPanels = new Set();
   const techniqueLinks=window.PROFILE_TECHNIQUES||{};
   let favorites = new Set();
@@ -62,7 +62,7 @@
   }
   function saveUrl(push=false) {
     const params = new URLSearchParams();
-    if(activeTab!=='scenes') params.set('tab',activeTab);
+    if(activeTab!=='life'&&!(activeTab==='scenes'&&sceneIndex>=0)) params.set('tab',activeTab);
     if(activeTab==='poems') params.set('poem',String(poem+1));
     if(activeTab==='scenes'&&sceneIndex>=0)params.set('scene',String(sceneIndex+1));
     const next = '#'+current+(params.size?'?'+params:'');
@@ -104,7 +104,7 @@
     rememberReading();
   }
   function setTab(name, update=true) {
-    activeTab = tabs.some(t=>t.dataset.tab===name) ? name : 'scenes';
+    activeTab = tabs.some(t=>t.dataset.tab===name) ? name : 'life';
     ensurePanel(activeTab);
     for(const tab of tabs) {
       const selected = tab.dataset.tab===activeTab;
@@ -172,9 +172,9 @@
     if(source)article.append(el('small','scene-source',source));
     return article;
   }
-  function open(id, scroll=false, tab='scenes', poemIndex=0, update=true) {
+  function open(id, scroll=false, tab='life', poemIndex=0, update=true) {
     const p = byId.get(id) || records[0];
-    const requestedTab=tabs.some(t=>t.dataset.tab===tab)?tab:'scenes';
+    const requestedTab=tabs.some(t=>t.dataset.tab===tab)?tab:'life';
     const requestedPoem=Math.min(Math.max(0,poemIndex),Math.max(0,p.poems.length-1));
     if(p.id===current) {
       if(update)sceneIndex=-1;
@@ -207,10 +207,9 @@
   }
   function rememberReading(){
     const p=byId.get(current);if(!p)return;
-    const params=new URLSearchParams();let label='名场面';
-    if(activeTab==='life'){params.set('tab','life');label='经历与能力';}
+    const params=new URLSearchParams();let label='经历与能力';
+    if(activeTab==='scenes'){label='名场面';if(sceneIndex>=0){params.set('scene',sceneIndex+1);label=p.scenes[sceneIndex][0];}else params.set('tab','scenes');}
     if(activeTab==='poems'){params.set('tab','poems');params.set('poem',poem+1);label=p.poems[poem]?.title||'诗句与语录';}
-    if(activeTab==='scenes'&&sceneIndex>=0){params.set('scene',sceneIndex+1);label=p.scenes[sceneIndex][0];}
     window.ArchiveReading?.remember({href:'index.html#'+current+(params.size?'?'+params:''),title:p.name,label});
   }
   function restore() {
@@ -219,7 +218,7 @@
     document.title=byId.get(id).name+' · 蛊界档案馆';
     const params=new URLSearchParams(query), requested=Number(params.get('poem'));
     const index=Number.isInteger(requested)&&requested>0?requested-1:0;
-    const tab=params.get('tab')||(params.has('poem')?'poems':'scenes');
+    const tab=params.get('tab')||(params.has('scene')?'scenes':params.has('poem')?'poems':'life');
     open(id,false,tab,index,false);
     const scene=Number(params.get('scene'));
     if(activeTab==='scenes'&&Number.isInteger(scene)&&scene>0&&scene<=byId.get(id).scenes.length){
@@ -251,5 +250,5 @@
   }
   window.addEventListener('scroll',()=>{positionTouched=true;clearTimeout(progressTimer);progressTimer=setTimeout(rememberPosition,350);},{passive:true});
   window.addEventListener('pagehide',()=>{clearTimeout(progressTimer);rememberPosition();});
-  renderList();if(!restore())open('fangyuan',false,'scenes',0,false);
+  renderList();if(!restore())open('fangyuan',false,'life',0,false);
 })();

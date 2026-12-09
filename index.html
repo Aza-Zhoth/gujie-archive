@@ -10,7 +10,7 @@
   <script src="navigation.js?v=fa228ec30f9c" defer></script><script src="reading-progress.js?v=1fc60c8aea76" defer></script><script src="archive-data.js?v=2887e5b9f48e" defer></script>
   <script src="profile-techniques.js?v=9a1ff24841ae" defer></script>
   <script src="scene-readings.js?v=945bbc866ed4" defer></script>
-  <script src="archive.js?v=5b3d1b4c505b" defer></script>
+  <script src="archive.js?v=385d172b8f7f" defer></script>
 </head>
 <body class="archive-home">
   <a class="skip" href="#index">跳到人物索引</a>
@@ -32,7 +32,7 @@
           <a href="story.html#content">按卷读剧情</a>
         </nav>
       </div>
-      <img src="assets/mandate-scroll.webp" alt="群山与长河之间展开的卷轴" width="1536" height="1024" fetchpriority="low" decoding="async">
+      <img src="assets/mandate-scroll.webp" alt="群山与长河之间展开的卷轴" width="1536" height="1024" loading="lazy" fetchpriority="low" decoding="async">
     </header>
     <nav class="section-switch" aria-label="人物板块切换">
       <a href="#index" aria-current="page">人物档案</a>
@@ -52,8 +52,8 @@
       <article id="reader" class="record" aria-labelledby="record-name" tabindex="-1">
         <div class="record-heading"><div><p id="record-group" class="record-group"></p><h2 id="record-name"></h2><p id="record-tagline" class="record-tagline"></p></div><button type="button" id="bookmark" class="bookmark" aria-pressed="false">收藏</button></div>
         <p id="record-role" class="record-role"></p><p id="record-summary" class="record-summary"></p><p id="record-feature" class="record-feature" hidden><a id="record-feature-link"></a></p><nav id="record-reading-links" class="record-reading-links" aria-label="人物分卷精读" hidden></nav>
-        <div class="record-tabs" role="tablist" aria-label="人物档案内容"><button id="tab-scenes" type="button" role="tab" aria-selected="true" aria-controls="panel-scenes" data-tab="scenes">名场面</button><button id="tab-life" type="button" role="tab" aria-selected="false" aria-controls="panel-life" tabindex="-1" data-tab="life">经历与能力</button><button id="tab-poems" type="button" role="tab" aria-selected="false" aria-controls="panel-poems" tabindex="-1" data-tab="poems">诗句与语录</button></div>
-        <section id="panel-scenes" class="record-panel" role="tabpanel" aria-labelledby="tab-scenes" tabindex="0"></section><section id="panel-life" class="record-panel" role="tabpanel" aria-labelledby="tab-life" tabindex="0" hidden></section><section id="panel-poems" class="record-panel" role="tabpanel" aria-labelledby="tab-poems" tabindex="0" hidden></section>
+        <div class="record-tabs" role="tablist" aria-label="人物档案内容"><button id="tab-life" type="button" role="tab" aria-selected="true" aria-controls="panel-life" data-tab="life">经历与能力</button><button id="tab-scenes" type="button" role="tab" aria-selected="false" aria-controls="panel-scenes" tabindex="-1" data-tab="scenes">名场面</button><button id="tab-poems" type="button" role="tab" aria-selected="false" aria-controls="panel-poems" tabindex="-1" data-tab="poems">诗句与语录</button></div>
+        <section id="panel-life" class="record-panel" role="tabpanel" aria-labelledby="tab-life" tabindex="0"></section><section id="panel-scenes" class="record-panel" role="tabpanel" aria-labelledby="tab-scenes" tabindex="0" hidden></section><section id="panel-poems" class="record-panel" role="tabpanel" aria-labelledby="tab-poems" tabindex="0" hidden></section>
         <nav class="character-pager" aria-label="切换人物"><button type="button" id="previous-person">← 上一位</button><a href="#index">返回索引</a><button type="button" id="next-person">下一位 →</button></nav>
       </article>
     </section>
