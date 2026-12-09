@@ -3,7 +3,7 @@
   const mode=document.body.dataset.discovery, data=mode==='search'?window.ARCHIVE_SEARCH:window.ARCHIVE_SCENES;
   const $=s=>document.querySelector(s), query=$('#discovery-query'), list=$('#discovery-results');
   if(!data){$('#discovery-count').textContent='资料未载入，请刷新页面重试。';return;}
-  const names=new Map(data.people.map(p=>[p.id,p.name])), fields={q:query,kind:$('#discovery-kind'),theme:$('#discovery-theme'),person:$('#discovery-person'),volume:$('#discovery-volume'),order:$('#discovery-order'),original:$('#discovery-original')};
+  const names=new Map(data.people.map(p=>[p.id,p.name])), fields={q:query,kind:$('#discovery-kind'),theme:$('#discovery-theme'),person:$('#discovery-person'),volume:$('#discovery-volume'),order:$('#discovery-order')};
   let page=1,filtered=[],timer;const size=24;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const normalized=s=>s.normalize('NFKC').toLowerCase();
@@ -56,7 +56,7 @@
   }
   function render(scroll=false,targetId=''){
     const terms=tokens(), phrase=terms.join(' '), kind=fields.kind?.value,theme=fields.theme?.value,person=fields.person?.value,volume=fields.volume?.value;
-    const matches=indexed.filter(({e,title,aliases,text})=>(!theme||e.theme===theme)&&(!person||e.people.includes(person))&&(!volume||e.volumes.includes(Number(volume)))&&(!fields.original?.checked||e.hasOriginal)&&terms.every(t=>title.includes(t)||aliases.some(a=>a.includes(t))||text.includes(t)));
+    const matches=indexed.filter(({e,title,aliases,text})=>(!theme||e.theme===theme)&&(!person||e.people.includes(person))&&(!volume||e.volumes.includes(Number(volume)))&&terms.every(t=>title.includes(t)||aliases.some(a=>a.includes(t))||text.includes(t)));
     filtered=matches.filter(({e})=>!kind||e.kind===kind);
     for(const {node,label}of kindOptions){const n=node.value?matches.filter(({e})=>e.kind===node.value).length:matches.length;node.textContent=label+'（'+n+'）';}
     const rank=({title,aliases})=>!terms.length?0:title===phrase?0:aliases.includes(phrase)?1:terms.every(t=>title.includes(t))?2:3;
@@ -112,7 +112,6 @@
         continue;
       }
       const li=el('li','discovery-result'),meta=el('p','discovery-meta',[e.kind,...e.people.slice(0,3).map(p=>names.get(p)),e.people.length>3?'等'+e.people.length+'人':'',e.chapterLabel?'':e.source].filter(Boolean).join(' · '));li.id='hit-'+e.id;
-      if(e.hasOriginal)meta.append(document.createTextNode(' '),el('span','discovery-badge','原著原文'));
       const h=el('h2');
       const exactTitle=phrase===normalized(e.title)||phrase===normalized(e.displayTitle||e.title);
       const part=exactTitle?undefined:matchedPart(e,terms);
@@ -126,19 +125,12 @@
         highlighted(citation,e.chapterLabel,terms);
         li.append(citation);
       }
-      if(e.perspectives||e.reading){
+      if(e.reading){
         const links=el('nav','discovery-reading-links');
-        links.setAttribute('aria-label',e.perspectives?'人物视角与延伸阅读':'延伸阅读');
-        for(const perspective of e.perspectives||[]){
-          const link=el('a','',names.get(perspective.person)+'视角 →');
-          link.href=perspective.href;
-          links.append(link);
-        }
-        if(e.reading){
-          const more=el('a','',e.reading.label+' →');
-          more.href=e.reading.href;
-          links.append(more);
-        }
+        links.setAttribute('aria-label','延伸阅读');
+        const more=el('a','',e.reading.label+' →');
+        more.href=e.reading.href;
+        links.append(more);
         li.append(links);
       }
       for(const link of li.querySelectorAll('a'))link.addEventListener('click',event=>{

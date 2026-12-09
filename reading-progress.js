@@ -36,7 +36,7 @@
   const isHome=/^(?:index(?:\.html)?)?$/.test(local);
   const saved=isHome?recent[0]:recent.find(r=>r.href.split('#')[0]===local);
   if(saved){
-    const host=isHome?document.querySelector('.archive-cover'):document.querySelector('.story-heading,.reading-cover');
+    const host=isHome?document.querySelector('.archive-cover'):document.querySelector('.story-heading,.reading-cover,.discovery-heading');
     if(host){
       const box=document.createElement('aside');box.className='reading-resume';box.setAttribute('aria-label','继续阅读');
       const copy=document.createElement('div'),label=document.createElement('p'),a=document.createElement('a');

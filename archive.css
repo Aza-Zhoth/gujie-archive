@@ -550,6 +550,9 @@ a { color: inherit; text-underline-offset: 5px; }
   .site-header nav { gap: 2px 6px; }
   .site-header nav a { font-size: 13px; }
   .site-header nav .nav-search { padding: 4px 9px; font-size: 12px; gap: 4px; }
+  .cover-search { gap: 6px; }
+  .cover-search input { font-size: 14px; padding-inline: 10px; }
+  .cover-search button { padding-inline: 11px; font-size: 13px; }
   .catalog-tools { grid-template-columns: 1fr; }
 }
 

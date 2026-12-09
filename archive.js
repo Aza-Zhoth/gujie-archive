@@ -214,17 +214,27 @@
   }
   function restore() {
     const [id,query='']=location.hash.slice(1).split('?');
-    if(!byId.has(id)){document.title=archiveTitle;return false;}
-    document.title=byId.get(id).name+' · 蛊界档案馆';
+    if(!byId.has(id)){
+      document.title=archiveTitle;
+      if(id&&id!=='index'&&current)open(records[0].id,false,'life',0,false);
+      return false;
+    }
+    const person=byId.get(id);
+    document.title=person.name+' · 蛊界档案馆';
     const params=new URLSearchParams(query), requested=Number(params.get('poem'));
     const index=Number.isInteger(requested)&&requested>0?requested-1:0;
-    const tab=params.get('tab')||(params.has('scene')?'scenes':params.has('poem')?'poems':'life');
-    open(id,false,tab,index,false);
     const scene=Number(params.get('scene'));
-    if(activeTab==='scenes'&&Number.isInteger(scene)&&scene>0&&scene<=byId.get(id).scenes.length){
+    const validScene=Number.isInteger(scene)&&scene>0&&scene<=person.scenes.length;
+    const tab=params.get('tab')||(validScene?'scenes':params.has('poem')?'poems':'life');
+    open(id,false,tab,index,false);
+    if(activeTab==='scenes'&&validScene){
       sceneIndex=scene-1;const target=document.getElementById('scene-'+id+'-'+scene);target.tabIndex=-1;
       requestAnimationFrame(()=>{target.scrollIntoView({block:'start'});target.focus({preventScroll:true});});
-    }else{sceneIndex=-1;requestAnimationFrame(()=>{reader.scrollIntoView({block:'start'});reader.focus({preventScroll:true});});}
+    }else{
+      sceneIndex=-1;
+      if(params.has('scene')&&!validScene)saveUrl(false);
+      requestAnimationFrame(()=>{reader.scrollIntoView({block:'start'});reader.focus({preventScroll:true});});
+    }
     rememberReading();
     return true;
   }
