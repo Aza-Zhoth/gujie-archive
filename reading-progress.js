@@ -4,7 +4,7 @@
   const safe=href=>{
     try{const u=new URL(href,base);if(u.origin!==base.origin||!u.pathname.startsWith(base.pathname))return null;
       const p=u.pathname.slice(base.pathname.length);
-      if(!/^(?:index(?:\.html)?|renzu(?:\.html)?|(?:stories|volumes|columns)\/[a-z0-9-]+(?:\.html)?)$/.test(p))return null;
+      if(!/^(?:index(?:\.html)?|scenes(?:\.html)?|renzu(?:\.html)?|(?:stories|volumes|columns)\/[a-z0-9-]+(?:\.html)?)$/.test(p))return null;
       return p+u.hash;
     }catch{return null;}
   };
@@ -22,14 +22,14 @@
   function fromResults(item){
     const from=internal(item.from),target=internal(item.target);
     if(!from||!target||!/^\/(?:search|scenes)(?:\.html)?$/.test('/'+from.pathname.slice(base.pathname.length)))return;
-    try{sessionStorage.setItem(resultKey,JSON.stringify({from:from.href,target:target.href,label:item.label==='返回名场面'?'返回名场面':'返回搜索结果',query:String(item.query||'').slice(0,40)}));}catch{}
+    try{sessionStorage.setItem(resultKey,JSON.stringify({from:from.href,target:target.href,label:['返回原著选读','返回名场面'].includes(item.label)?item.label:'返回搜索结果',query:String(item.query||'').slice(0,40)}));}catch{}
   }
   window.ArchiveReading={remember,fromResults};
   try{
     const back=JSON.parse(sessionStorage.getItem(resultKey)||'null'),from=back&&internal(back.from);
     if(from&&/^\/(?:search|scenes)(?:\.html)?$/.test('/'+from.pathname.slice(base.pathname.length))&&identity(back.target)===identity(location.href)){
       const host=document.querySelector('#reader,#chapter-reader,.story-body,.event-body,#catalogue-detail');
-      if(host){const nav=document.createElement('nav');nav.className='result-return';nav.setAttribute('aria-label','返回查找结果');const a=document.createElement('a');a.href=from.href;a.textContent=back.label==='返回名场面'?'← 返回名场面':'← 返回搜索结果';nav.append(a);if(typeof back.query==='string'&&back.query){const note=document.createElement('span');note.textContent='“'+back.query.slice(0,40)+'”';nav.append(note);}host.prepend(nav);if(host.id==='catalogue-detail'){new MutationObserver(()=>{if(!host.querySelector(':scope > .result-return'))host.prepend(nav);}).observe(host,{childList:true});}}
+      if(host){const nav=document.createElement('nav');nav.className='result-return';nav.setAttribute('aria-label','返回查找结果');const a=document.createElement('a');a.href=from.href;a.textContent='← '+(['返回原著选读','返回名场面'].includes(back.label)?back.label:'返回搜索结果');nav.append(a);if(typeof back.query==='string'&&back.query){const note=document.createElement('span');note.textContent='“'+back.query.slice(0,40)+'”';nav.append(note);}host.prepend(nav);if(host.id==='catalogue-detail'){new MutationObserver(()=>{if(!host.querySelector(':scope > .result-return'))host.prepend(nav);}).observe(host,{childList:true});}}
     }
   }catch{}
   const local=location.pathname.slice(base.pathname.length)||'index.html';
