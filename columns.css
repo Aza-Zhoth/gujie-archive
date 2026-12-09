@@ -6,8 +6,7 @@
 .column-jumps{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0 0 20px;font-size:15px}
 .column-jumps a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .column-jumps a:hover{text-decoration:underline}
-.column-entry{display:grid;grid-template-columns:32% minmax(0,1fr);gap:42px;align-items:start;padding:46px 40px;margin:22px 0 0;border-radius:26px}
-.column-entry{scroll-margin-top:24px;background:linear-gradient(125deg,#e3e6f0,#e9edf4 72%,#e2eeed)}
+.column-entry{display:grid;grid-template-columns:32% minmax(0,1fr);gap:42px;align-items:start;padding:46px 40px;margin:22px 0 0;border-radius:26px;scroll-margin-top:24px;background:linear-gradient(125deg,#e3e6f0,#e9edf4 72%,#e2eeed)}
 .column-entry:nth-child(3n){background:linear-gradient(125deg,#e2e9e4,#edf1e9 72%,#f1e7da)}
 .column-entry:nth-child(3n + 1){background:linear-gradient(125deg,#ede0e6,#eee4f1 72%,#e2eaf3)}
 .constellation-entry{background:linear-gradient(125deg,#ded8ee,#e5edf5 72%,#e2eeed)}

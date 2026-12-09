@@ -9,7 +9,8 @@
   const list=$('#catalogue-list'),detail=$('#catalogue-detail');let kind='',page=0,current='',filtered=entries;const size=35;
   const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
   const button=(text,action,label)=>{const b=el('button','',text);b.type='button';if(label)b.setAttribute('aria-label',label);b.addEventListener('click',action);return b;};
-  const fullText=new Map(entries.map(e=>[e.id,[e.name,...e.aliases,e.path,e.description,e.summaryQuote||'',...e.people.map(id=>people.get(id)),...e.references.flatMap(r=>r.paragraphs)].join(' ').toLowerCase()]));
+  const fullText=new Map();
+  const getFullText=e=>{if(!fullText.has(e.id))fullText.set(e.id,[e.name,...e.aliases,e.path,e.description,e.summaryQuote||'',...e.people.map(id=>people.get(id)),...e.references.flatMap(r=>r.paragraphs)].join(' ').toLowerCase());return fullText.get(e.id);};
   const number=n=>n.toLocaleString('zh-CN');
   for(const p of [...new Set(entries.map(e=>e.path).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-CN')))controls.path.add(new Option(p,p));
   controls.path.add(new Option('摘录未明示流派','unknown'));
@@ -25,7 +26,7 @@
   function save(push=false){const params=new URLSearchParams();for(const [key,c] of Object.entries(controls))if(c.value&&(key!=='sort'||c.value!=='featured'))params.set(key,c.value);if(kind)params.set('kind',kind);if(page)params.set('page',String(page+1));if(current)params.set('entry',current);const url='#'+params.toString();if(location.hash!==url)history[push?'pushState':'replaceState'](null,'',url);}
   function filter(){
     const terms=controls.q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    filtered=entries.filter(e=>(!kind||e.kind===kind)&&(!controls.path.value||(controls.path.value==='unknown'?!e.path:e.path===controls.path.value))&&(!controls.rank.value||(controls.rank.value==='unknown'?!e.ranks.length:e.ranks.includes(controls.rank.value)))&&(!controls.person.value||e.people.includes(controls.person.value))&&terms.every(term=>fullText.get(e.id).includes(term)));
+    filtered=entries.filter(e=>(!kind||e.kind===kind)&&(!controls.path.value||(controls.path.value==='unknown'?!e.path:e.path===controls.path.value))&&(!controls.rank.value||(controls.rank.value==='unknown'?!e.ranks.length:e.ranks.includes(controls.rank.value)))&&(!controls.person.value||e.people.includes(controls.person.value))&&(!terms.length||terms.every(term=>getFullText(e).includes(term))));
     if(terms.length&&controls.sort.value==='featured'){
       const phrase=controls.q.value.trim().toLowerCase();
       const relevance=e=>(e.name.toLowerCase()===phrase?1000:0)+terms.reduce((score,term)=>score+(e.name.toLowerCase().includes(term)?80:e.aliases.some(a=>a.toLowerCase().includes(term))?60:e.description.includes(term)?20:0),0);
